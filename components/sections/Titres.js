@@ -7,6 +7,48 @@ import { normalise } from "./Joueurs";
 
 const SCOPE_ORDER = ["national", "regional", "international"];
 
+// Bannière « Le roi de la Confédération » : renvoie vers la Coupe de la Confédération dans le palmarès.
+const CONFEDERATION = (() => {
+  for (const { sport, group, competitions } of TITRES) {
+    const comp = competitions.find((c) => c.name.fr === "Coupe de la confédération");
+    if (comp) return compAnchor(sport, group, comp);
+  }
+  return null;
+})();
+
+function Trophee() {
+  return (
+    <svg className="roi-trophee" viewBox="0 0 120 150" aria-hidden="true">
+      <path d="M30 26 C6 26 4 64 30 70" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+      <path d="M90 26 C114 26 116 64 90 70" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+      <rect x="22" y="6" width="76" height="9" rx="2" fill="currentColor" />
+      <path d="M26 17 H94 L80 94 H40 Z" fill="currentColor" />
+      <rect x="53" y="96" width="14" height="16" fill="currentColor" />
+      <rect x="38" y="116" width="44" height="6" rx="1" fill="currentColor" />
+      <rect x="31" y="126" width="58" height="12" rx="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function BanniereRoi({ t }) {
+  const contenu = (
+    <>
+      <Trophee />
+      <span className="roi-trait" aria-hidden="true" />
+      <span className="roi-texte">
+        <span className="roi-kicker">{t.titres.roiKicker}</span>
+        <strong className="roi-titre">{t.titres.roiTitre}</strong>
+        <span className="roi-phrase">{t.titres.roiTexte}</span>
+        {CONFEDERATION ? <span className="roi-lien">{t.titres.roiLien} →</span> : null}
+      </span>
+      <img className="roi-blason" src="/logo-css.png" alt="" aria-hidden="true" />
+    </>
+  );
+  return CONFEDERATION
+    ? <a className="banniere-roi" href={"#" + CONFEDERATION}>{contenu}</a>
+    : <div className="banniere-roi">{contenu}</div>;
+}
+
 // Sports distincts et décennies présentes, déduits du palmarès lui-même.
 const SPORTS = [...new Map(TITRES.map(({ sport }) => [sport.fr, sport])).values()];
 const DECENNIES = [...new Set(
@@ -121,6 +163,8 @@ export default function Titres() {
     <section id="titres"><div className="wrap">
       <h2>{t.titres.title}</h2>
       <p className="lead">{t.titres.lead}</p>
+
+      <BanniereRoi t={t} />
 
       <input
         className="recherche"

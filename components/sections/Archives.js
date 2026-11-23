@@ -61,6 +61,18 @@ export default function Archives() {
   const a = t.arch;
   const [categorie, setCategorie] = useState("tous");
   const [ouverte, setOuverte] = useState(null);
+  const [recu, setRecu] = useState(false);
+
+  // Le formulaire de contribution renvoie ici : c'est ce bandeau qui confirme
+  // l'envoi, puisque la page Participer n'est plus affichée.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("recu")) setRecu(true);
+  }, []);
+
+  function fermerBandeau() {
+    setRecu(false);
+    window.history.replaceState(null, "", "/archives");
+  }
 
   // De la plus ancienne à la plus récente : un fonds se parcourt dans le sens
   // du temps. La clé `tri` vaut mieux que les dates écrites en toutes lettres.
@@ -70,6 +82,13 @@ export default function Archives() {
 
   return (
     <section id="archives"><div className="wrap">
+      {recu ? (
+        <p className="arch-recu" role="status">
+          {a.recu}
+          <button onClick={fermerBandeau} aria-label={t.leg.close}>×</button>
+        </p>
+      ) : null}
+
       <h2>{a.title}</h2>
       <p className="lead">{a.lead}</p>
 

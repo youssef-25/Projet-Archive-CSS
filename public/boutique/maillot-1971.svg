@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Maillot rétro 1971 : rayures larges noir et blanc, col rond, bande de poitrine 1971">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="52%" r="45%">
+      <stop offset="0" stop-color="#050505" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#050505" stop-opacity="0"/>
+    </radialGradient>
+    <!-- silhouette du maillot : col rond, manches courtes -->
+    <clipPath id="corps">
+      <path d="M400 318 L328 344 L246 444 L290 506 L362 444 L362 766 L638 766 L638 444 L710 506 L754 444 L672 344 L600 318 Q500 392 400 318 Z"/>
+    </clipPath>
+    <!-- rayures verticales larges -->
+    <pattern id="rayures" width="104" height="1000" patternUnits="userSpaceOnUse" x="-6">
+      <rect width="52" height="1000" fill="#ece6df"/>
+      <rect x="52" width="52" height="1000" fill="#141414"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="1000" fill="#0f0f0f"/>
+  <ellipse cx="500" cy="560" rx="330" ry="340" fill="url(#halo)"/>
+  <g clip-path="url(#corps)">
+    <rect width="1000" height="1000" fill="url(#rayures)"/>
+    <!-- poignets des manches -->
+    <path d="M246 444 L290 506" stroke="#141414" stroke-width="30"/>
+    <path d="M754 444 L710 506" stroke="#141414" stroke-width="30"/>
+    <!-- bande de poitrine portant le millésime -->
+    <rect x="362" y="560" width="276" height="76" fill="#141414"/>
+  </g>
+  <!-- col rond -->
+  <path d="M400 318 Q500 392 600 318" fill="none" stroke="#141414" stroke-width="14"/>
+  <path d="M400 318 L328 344 L246 444 L290 506 L362 444 L362 766 L638 766 L638 444 L710 506 L754 444 L672 344 L600 318 Q500 392 400 318 Z" fill="none" stroke="#5a5a5a" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="362" y="560" width="276" height="76" fill="none" stroke="#5a5a5a" stroke-width="2"/>
+  <text x="500" y="616" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="56" letter-spacing="4" fill="#ffffff">1971</text>
+</svg>

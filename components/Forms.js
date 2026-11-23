@@ -1,22 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useLang, DECADES, PIECE_TYPES, CITIES, PRICES, PRODUCTS } from "../lib/i18n";
+import { useRouter } from "next/navigation";
+import Msg from "./Msg";
+import { okMail } from "../lib/formulaires";
+import { useLang, DECADES, PIECE_TYPES, CITIES } from "../lib/i18n";
 import { sendRow } from "../lib/supabase";
-
-const okMail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-
-function Msg({ m }) {
-  return <div className={"msg " + (m?.ok ? "ok" : "err")} role="status">{m?.text || ""}</div>;
-}
 
 export default function Forms() {
   const { lang, t } = useLang();
   const [c, setC] = useState({ type: PIECE_TYPES[0][0], period: "Je ne sais pas", desc: "", mail: "", ok: false, trap: "" });
+  const router = useRouter();
   const [mc, setMc] = useState(null);
   const [s, setS] = useState({ mail: "", city: CITIES[0][0], ok: false, trap: "" });
   const [ms, setMs] = useState(null);
-  const [r, setR] = useState({ prod: PRODUCTS[0][0], size: "L", price: PRICES[1][0], mail: "", trap: "" });
-  const [mr, setMr] = useState(null);
   const [msoc, setMsoc] = useState(null);
 
   useEffect(() => {
@@ -35,8 +31,10 @@ export default function Forms() {
     if (!c.ok) return setMc({ text: t.c.eOk });
     const err = await sendRow("contributions", { piece_type: c.type, period: c.period, description: c.desc.trim(), email: c.mail.trim(), consent: true });
     if (err) return setMc({ text: errText(err) });
-    setMc({ ok: true, text: t.c.done });
     setC({ ...c, desc: "" });
+    // On conduit le contributeur jusqu'au fonds qu'il vient d'enrichir ; le
+    // bandeau d'accueil porte la confirmation, que cette page n'affiche plus.
+    router.push("/archives?recu=1");
   }
   async function submitSub(e) {
     e.preventDefault();
@@ -48,15 +46,6 @@ export default function Forms() {
     setMs({ ok: true, text: t.s.done });
     setS({ ...s, mail: "" });
   }
-  async function submitRes(e) {
-    e.preventDefault();
-    if (r.trap) return;
-    if (!okMail(r.mail.trim())) return setMr({ text: t.r.eMail });
-    const err = await sendRow("reservations", { product: r.prod, size: r.size, price_range: r.price, email: r.mail.trim() });
-    if (err) return setMr({ text: errText(err) });
-    setMr({ ok: true, text: t.r.done });
-    setR({ ...r, mail: "" });
-  }
   async function clickSocios() {
     const err = await sendRow("socios_clicks", {});
     setMsoc(err ? { text: errText(err) } : { ok: true, text: t.so.done });
@@ -67,8 +56,9 @@ export default function Forms() {
 
   return (
     <>
-      <div className="forms">
-        <form onSubmit={submitContrib} noValidate>
+      {/* La proposition d'archive est l'acte principal de la page : elle
+          occupe son propre bloc, les deux autres viennent ensuite. */}
+      <form className="form-archive" onSubmit={submitContrib} noValidate>
           <h3>{t.c.title}</h3>
           <label htmlFor="cType">{t.c.type}
             <select id="cType" value={c.type} onChange={(e) => setC({ ...c, type: e.target.value })}>{opt(PIECE_TYPES)}</select></label>
@@ -85,9 +75,9 @@ export default function Forms() {
             <input id="cOk" type="checkbox" checked={c.ok} onChange={(e) => setC({ ...c, ok: e.target.checked })} /><span>{t.c.ok}</span></label>
           <button className="btn" type="submit">{t.c.send}</button>
           <Msg m={mc} />
-        </form>
+      </form>
 
-        <div style={{ display: "grid", gap: 24 }}>
+      <div className="forms">
           <form onSubmit={submitSub} noValidate>
             <h3>{t.s.title}</h3>
             <label htmlFor="sMail">{t.s.mail}
@@ -107,39 +97,7 @@ export default function Forms() {
             <button className="btn ghost" type="button" onClick={clickSocios}>{t.so.btn}</button>
             <Msg m={msoc} />
           </div>
-        </div>
       </div>
-
-      <h2 style={{ marginTop: 72, fontSize: 34 }}>{t.shop.title}</h2>
-      <div className="grid" style={{ marginTop: 24 }}>
-        {PRODUCTS.map(([v, l], i) => (
-          <div className="fiche prod" key={v}>
-            <div className="ph">{t.shop.ph}</div>
-            <h3>{l[lang]}</h3><p>{i === 0 ? t.shop.d1 : t.shop.d2}</p>
-          </div>
-        ))}
-      </div>
-      <form onSubmit={submitRes} style={{ marginTop: 24, maxWidth: 640 }} noValidate>
-        <h3>{t.r.title}</h3>
-        <label htmlFor="rProd">{t.r.prod}
-          <select id="rProd" value={r.prod} onChange={(e) => setR({ ...r, prod: e.target.value })}>{opt(PRODUCTS)}</select></label>
-        <label htmlFor="rSize">{t.r.size}
-          <select id="rSize" value={r.size} onChange={(e) => setR({ ...r, size: e.target.value })}>
-            {["S", "M", "L", "XL", "XXL"].map((x) => <option key={x}>{x}</option>)}</select></label>
-        <div>
-          <div style={{ fontSize: 13, color: "var(--mute)", marginBottom: 8 }}>{t.r.price}</div>
-          <div className="opts">
-            {PRICES.map(([v, l]) => (
-              <label key={v}><input type="radio" name="price" checked={r.price === v} onChange={() => setR({ ...r, price: v })} /> {l[lang]}</label>
-            ))}
-          </div>
-        </div>
-        <label htmlFor="rMail">{t.r.mail}
-          <input id="rMail" type="email" value={r.mail} onChange={(e) => setR({ ...r, mail: e.target.value })} placeholder="name@example.com" /></label>
-        <input className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={r.trap} onChange={(e) => setR({ ...r, trap: e.target.value })} name="website" />
-        <button className="btn" type="submit">{t.r.send}</button>
-        <Msg m={mr} />
-      </form>
     </>
   );
 }

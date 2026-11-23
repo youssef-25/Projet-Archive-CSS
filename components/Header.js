@@ -15,6 +15,7 @@ export default function Header() {
     ["/joueurs", t.nav.legendes],
     ["/videos", t.nav.videos],
     ["/archives", t.nav.archives],
+    ["/boutique", t.nav.boutique],
     ["/participer", t.nav.participer],
   ];
   return (
