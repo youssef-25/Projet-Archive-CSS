@@ -38,11 +38,19 @@ function palmaresDe(nom, lang) {
 // Légendes et joueurs étrangers partagent le même panneau de fiche.
 // L'identifiant sert d'adresse dans l'URL ; le groupe limite la navigation
 // « précédent / suivant » à la section d'origine.
+// Joueurs étrangers triés par date d'arrivée (« 2000-2005 » → 2000), puis de départ, puis par nom.
+const annees = (periode) => periode.split("-").map(Number);
+const parDate = (a, b) => {
+  const [da, fa = da] = annees(a.periode);
+  const [db, fb = db] = annees(b.periode);
+  return da - db || fa - fb || a.nom.fr.localeCompare(b.nom.fr, "fr");
+};
+
 const FICHES = [
   ...LEGENDS.map(([key, label, photo, bio]) => ({
     groupe: "legende", id: slug(key), label, photo, bio, drapeau: "tn",
   })),
-  ...ETRANGERS.map((j) => ({
+  ...[...ETRANGERS].sort(parDate).map((j) => ({
     groupe: "etranger", id: "etr-" + slug(j.nom.fr), label: j.nom, photo: j.photo,
     pays: j.pays, periode: j.periode, drapeau: DRAPEAUX[j.pays.fr],
   })),
@@ -223,10 +231,8 @@ export default function Joueurs() {
               <button onClick={() => ouvrir(i)} aria-label={t.leg.open + " — " + f.label[lang]}>
                 {f.photo ? <img src={f.photo} alt="" loading="lazy" /> : <span className="visage-vide">{t.etr.ph}</span>}
                 <span>{f.label[lang]}</span>
-                <small>
-                  {f.drapeau ? <img className="visage-drapeau" src={"/flags/" + f.drapeau + ".svg"} alt="" /> : null}
-                  {f.pays[lang]} · {f.periode}
-                </small>
+                {/* Le drapeau n'apparaît que dans la fiche, ouverte au clic */}
+                <small>{f.pays[lang]} · {f.periode}</small>
               </button>
             </li>
           ))}
