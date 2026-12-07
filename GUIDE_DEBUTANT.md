@@ -49,6 +49,41 @@ Ouvrez http://localhost:3001 dans votre navigateur. Le site s'affiche.
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = votre clé anon public
 4. Cliquez « Deploy ». Vercel vous donne un lien public.
 
+## Travailler depuis un autre PC
+Le code est sur GitHub (`youssef-25/Projet-Archive-CSS`) : on peut le reprendre sur n'importe quel ordinateur.
+
+**Avant de quitter un PC** : enregistrez et envoyez votre travail, sinon il ne sera pas sur l'autre.
+```
+git add -A
+git commit -m "Ce que j'ai changé"
+git push
+```
+
+**Sur le nouveau PC, la première fois :**
+1. Installez **Node.js** (version 20 ou plus, nodejs.org), **Git** (git-scm.com) et **VS Code**.
+2. Récupérez le projet :
+   ```
+   git clone https://github.com/youssef-25/Projet-Archive-CSS.git memoire-css
+   cd memoire-css
+   npm install
+   ```
+3. Recréez le fichier **`.env.local`** : il n'est jamais envoyé sur GitHub, il faut le refaire sur chaque PC.
+   Copiez `.env.local.example` en `.env.local`, puis remplacez les deux valeurs par celles de
+   Supabase > **Project Settings > API** (Project URL et clé « anon public »).
+4. Lancez le site : `npm run dev`, puis ouvrez http://localhost:3001.
+5. Pour publier sur Vercel depuis ce PC : `npx vercel login` (une seule fois), puis `npx vercel link`
+   en choisissant le projet existant **memoire-css** de l'équipe, et enfin `npx vercel --prod`.
+
+**Les fois suivantes, sur un PC déjà installé** : commencez toujours par récupérer le travail fait ailleurs.
+```
+git pull
+npm install
+npm run dev
+```
+
+Astuce : si Vercel est relié au dépôt GitHub (Vercel > projet > Settings > Git), un simple `git push`
+met aussi le site en ligne, sans `npx vercel --prod`.
+
 ## Où lire les données récoltées
 Supabase > **Table Editor** : tables `inscriptions`, `contributions`, `reservations`, `socios_clicks`.
 Vous pouvez exporter en CSV (bouton « Export »). Les emails ne sont lisibles que par vous, jamais par les visiteurs.

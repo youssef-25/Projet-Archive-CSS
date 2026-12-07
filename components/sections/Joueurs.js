@@ -52,7 +52,7 @@ const FICHES = [
   })),
   ...[...ETRANGERS].sort(parDate).map((j) => ({
     groupe: "etranger", id: "etr-" + slug(j.nom.fr), label: j.nom, photo: j.photo,
-    pays: j.pays, periode: j.periode, drapeau: DRAPEAUX[j.pays.fr],
+    pays: j.pays, periode: j.periode, drapeau: DRAPEAUX[j.pays.fr], bio: j.bio,
   })),
 ];
 

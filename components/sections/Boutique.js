@@ -21,8 +21,9 @@ function CarteMembre({ src, face, onRetourner, a }) {
   );
 }
 
-// La carte en grand, pour lire le verso (les petits textes y sont illisibles à la taille de la vignette).
-function CarteZoom({ src, face, onRetourner, onClose, a, fermer }) {
+// Fenêtre d'agrandissement commune : fond sombre, bouton ×, Échap pour fermer, visuel incliné en 3D.
+// En mode lecture (`format`), pas d'inclinaison : elle rendrait le texte flou.
+function Agrandi({ label, fermer, onClose, onRetourner, retournerLabel, carre, format, children }) {
   const bouton = useRef(null);
   useEffect(() => {
     const avantFocus = document.activeElement;
@@ -40,19 +41,43 @@ function CarteZoom({ src, face, onRetourner, onClose, a, fermer }) {
 
   return (
     <div className="fiche-fond" onClick={onClose}>
-      <div className="zoom-carte" role="dialog" aria-modal="true" aria-label={a.carteZoom}
+      <div className="zoom-carte" role="dialog" aria-modal="true" aria-label={label}
         onClick={(e) => e.stopPropagation()}>
         <button ref={bouton} className="fiche-fermer" onClick={onClose} aria-label={fermer}>×</button>
-        <div className="zoom-scene" onPointerMove={incliner} onPointerLeave={redresser}>
-          <div className="incline">
-            <CarteMembre src={src} face={face} onRetourner={onRetourner} a={a} />
-          </div>
+        <div className={"zoom-scene" + (carre ? " carre" : "") + (format ? " lecture" : "")}
+          style={format ? { "--ratio": format.ratio, "--largeur": format.largeur + "px" } : undefined}
+          onPointerMove={format ? undefined : incliner} onPointerLeave={format ? undefined : redresser}>
+          <div className="incline">{children}</div>
         </div>
         <div className="zoom-boutons">
-          <button type="button" className="ph-bascule" onClick={onRetourner}>↻ {a.carteRetourner}</button>
+          <button type="button" className="ph-bascule" onClick={onRetourner}>↻ {retournerLabel}</button>
         </div>
       </div>
     </div>
+  );
+}
+
+// La carte en grand, pour lire le verso (les petits textes y sont illisibles à la taille de la vignette).
+function CarteZoom({ src, face, onRetourner, onClose, a, fermer }) {
+  return (
+    <Agrandi label={a.carteZoom} fermer={fermer} onClose={onClose} onRetourner={onRetourner} retournerLabel={a.carteRetourner}>
+      <CarteMembre src={src} face={face} onRetourner={onRetourner} a={a} />
+    </Agrandi>
+  );
+}
+
+// Un visuel recto/verso en grand (ex. couverture et quatrième de couverture du Livre d'or).
+// Avec `grand`, on affiche des versions recadrées en pleine largeur (on fait défiler pour lire), sinon le visuel carré.
+function VisuelZoom({ nom, recto, verso, grand, retourne, onRetourner, onClose, a, fermer }) {
+  if (grand) { recto = grand.recto; verso = grand.verso; }
+  return (
+    <Agrandi label={nom} fermer={fermer} onClose={onClose} onRetourner={onRetourner} carre={!grand} format={grand}
+      retournerLabel={retourne ? a.devantVoir : a.dosVoir}>
+      <div className={"flip" + (retourne ? " retourne" : "")} onClick={onRetourner}>
+        <img className="face" src={recto} alt={retourne ? "" : `${nom} — ${a.devant}`} />
+        <img className="face verso" src={verso} alt={retourne ? `${nom} — ${a.dos}` : ""} />
+      </div>
+    </Agrandi>
   );
 }
 
@@ -205,6 +230,9 @@ export default function Boutique() {
                         <button type="button" className="ph-bascule" aria-pressed={!!face} onClick={tournerMaillot}>
                           ↻ {face ? a.devantVoir : a.dosVoir}
                         </button>
+                        {v.agrandir ? (
+                          <button type="button" className="ph-bascule" onClick={() => setZoom(p.id)}>⤢ {a.carteAgrandir}</button>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>
@@ -240,6 +268,12 @@ export default function Boutique() {
             <CarteZoom src={VISUELS[zoom].carte} face={cartes[zoom] || "recto"} a={a} fermer={t.leg.close}
               onClose={fermerZoom}
               onRetourner={() => setCartes((x) => ({ ...x, [zoom]: x[zoom] === "verso" ? "recto" : "verso" }))} />
+          ) : zoom && VISUELS[zoom]?.dos ? (
+            <VisuelZoom nom={(produits.find((x) => x.id === zoom) || {}).nom || ""} a={a} fermer={t.leg.close}
+              recto={(produits.find((x) => x.id === zoom) || {}).image_url || VISUELS[zoom].image} verso={VISUELS[zoom].dos}
+              grand={VISUELS[zoom].grand}
+              retourne={!!cartes[zoom]} onClose={fermerZoom}
+              onRetourner={() => setCartes((x) => ({ ...x, [zoom]: x[zoom] ? undefined : "verso" }))} />
           ) : null}
 
           <form ref={formulaire} onSubmit={submitRes} style={{ marginTop: 40, maxWidth: 640 }} noValidate>
