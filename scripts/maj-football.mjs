@@ -11,8 +11,8 @@
 import { API, COMPETITIONS, saisonEnCours, versMatch, terminee, aVenir, resume } from "../lib/football-calc.mjs";
 
 const SIMULATION = process.env.SIMULATION === "1";
-const URL_SUPABASE = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
-const CLE = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const URL_SUPABASE = (process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
+const CLE = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim().replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "");
 if (!SIMULATION && (!URL_SUPABASE || !CLE)) {
   console.error("SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis (secrets du dépôt GitHub).");
   process.exit(1);
