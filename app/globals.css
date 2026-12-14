@@ -544,3 +544,33 @@ html[lang="ar"] .roi-kicker{letter-spacing:0;font-size:15px}
 .bil-infos p{margin:0;color:var(--mute);line-height:1.6}
 @media (max-width:760px){.bil-grille,.bil-infos{grid-template-columns:1fr}}
 .bil-aconf{font-style:normal;color:var(--mute);letter-spacing:.04em;text-transform:none;font-weight:500}
+/* Calendrier, résultats et classements automatiques (lib/football.js) */
+.bil-lieu{display:inline-block;margin-inline-end:8px;padding:1px 8px;border:1px solid var(--line);font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bil-lieu.dom{border-color:var(--gold-strong);color:var(--gold)}
+.cal-zone{margin-top:40px}
+.cal-titre{font-size:clamp(24px,2.6vw,30px);margin:0 0 16px}
+.cal-zone .cal-titre:not(:first-child){margin-top:36px}
+.cal-note{margin:12px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
+.res-V{--res:var(--ok)}.res-N{--res:var(--mute)}.res-D{--res:#e07a6a}
+.cal-resultats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cal-resultats li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--res);padding:14px 16px}
+.cal-issue{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--res);color:var(--gold-ink);font:700 13px var(--sans)}
+.cal-equipes{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:15px;color:var(--mute)}
+.cal-equipes .css{color:var(--text);font-weight:600}
+.cal-equipes b{font:600 17px var(--serif);color:var(--text)}
+.cal-meta{font-size:12px;color:var(--mute);letter-spacing:.04em}
+.cal-tables{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.cal-table{margin:0;background:var(--card);border:1px solid var(--line);padding:20px}
+.cal-table figcaption{font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.cal-defile{overflow-x:auto}
+.cal-table table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.cal-table th,.cal-table td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.cal-table thead th{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.cal-table .eq{text-align:start;font-weight:500;white-space:normal;min-width:120px}
+.cal-table tbody tr:last-child > *{border-bottom:0}
+.cal-table td.pts{font-weight:700;color:var(--text)}
+.cal-table tr.css > *{background:rgba(208,166,98,.12);color:var(--gold)}
+.cal-table tr.css .eq{font-weight:700}
+.forme span{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 1px;border-radius:50%;background:var(--res);color:var(--gold-ink);font:700 10px var(--sans)}
+@media (max-width:900px){.cal-tables{grid-template-columns:1fr}}
+@media (max-width:560px){.cal-table .detail{display:none}.cal-table{padding:14px}}

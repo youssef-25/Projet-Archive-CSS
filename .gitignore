@@ -1,5 +1,7 @@
 node_modules
 .next
-.env.local
-
 .vercel
+
+# Clés locales : jamais sur GitHub
+.env*
+!.env.local.example

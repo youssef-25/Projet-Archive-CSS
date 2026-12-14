@@ -1,0 +1,8 @@
+# Fichiers jamais envoyés à Vercel lors d'une mise en ligne avec `vercel`
+node_modules
+.next
+.vercel
+.env
+.env.*
+!.env.local.example
+visuels-anciens
